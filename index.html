@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game - Roja Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        body.theme-dark {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        body.theme-neon {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+
+        body.theme-sunset {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+        }
+
+        body.theme-ocean {
+            background: linear-gradient(135deg, #0066cc 0%, #00ccff 100%);
+        }
+
+        .container {
+            text-align: center;
+            max-width: 1000px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 15px;
+            color: #fff;
+            font-size: 1.1em;
+            gap: 10px;
+        }
+
+        .score {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 5px;
+            flex: 1;
+        }
+
+        .score-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .mode-label {
+            color: #FFD700;
+            font-size: 0.8em;
+            margin-top: 3px;
+        }
+
+        .game-status {
+            color: #FFD700;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            height: 20px;
+            font-weight: bold;
+        }
+
+        #gameCanvas {
+            display: block;
+            background: #000;
+            border: 3px solid #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+
+        .controls-section {
+            margin-top: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 0.95em;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button.secondary {
+            background: #2196F3;
+        }
+
+        button.secondary:hover {
+            background: #0b7dda;
+        }
+
+        button.small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .mode-btn {
+            padding: 8px 14px;
+            font-size: 0.85em;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .mode-btn.active {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .mode-btn:hover {
+            border-color: #4CAF50;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .difficulty-btn {
+            padding: 8px 14px;
+            font-size: 0.85em;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .difficulty-btn.active {
+            background: #2196F3;
+            border-color: #2196F3;
+        }
+
+        .difficulty-btn:hover {
+            border-color: #2196F3;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .theme-btn {
+            padding: 6px 12px;
+            font-size: 0.8em;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .theme-btn.active {
+            background: #FF9800;
+            border-color: #FF9800;
+        }
+
+        .theme-btn:hover {
+            border-color: #FF9800;
+        }
+
+        .controls {
+            color: #fff;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px 15px;
+            border-radius: 5px;
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 0.9em;
+        }
+
+        .controls p {
+            margin: 6px 0;
+            line-height: 1.3;
+        }
+
+        .controls strong {
+            color: #4CAF50;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .toggle-label {
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9em;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .game-info {
+                font-size: 0.9em;
+            }
+
+            .score-value {
+                font-size: 1.5em;
+            }
+
+            button {
+                padding: 8px 16px;
+                font-size: 0.85em;
+            }
+
+            .controls {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <div class="container">
+        <h1>🎮 PONG GAME 🎮</h1>
+        <div class="subtitle">Roja Enhanced Edition</div>
+        
+        <div class="game-info">
+            <div class="score">
+                <div class="score-label" id="player1Label">PLAYER 1</div>
+                <div class="score-value" id="playerScore">0</div>
+                <div class="mode-label" id="p1Mode"></div>
+            </div>
+            <div class="score">
+                <div class="score-label" id="player2Label">COMPUTER</div>
+                <div class="score-value" id="computerScore">0</div>
+                <div class="mode-label" id="p2Mode"></div>
+            </div>
+        </div>
+
+        <div class="game-status" id="gameStatus"></div>
+
+        <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+        <div class="controls-section">
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setGameMode('ai')">🤖 vs AI</button>
+                <button class="mode-btn" onclick="setGameMode('multiplayer')">👥 2 Players</button>
+                <button class="mode-btn" onclick="setGameMode('survival')">💥 Survival</button>
+            </div>
+
+            <div class="toggle-group">
+                <label class="toggle-label">
+                    <input type="checkbox" id="soundToggle" checked>
+                    🔊 Sound
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="powerupsToggle" checked>
+                    ⚡ Power-ups
+                </label>
+            </div>
+
+            <div class="difficulty-selector" id="difficultyGroup">
+                <button class="difficulty-btn active" onclick="setDifficulty('easy')">Easy</button>
+                <button class="difficulty-btn" onclick="setDifficulty('medium')">Medium</button>
+                <button class="difficulty-btn" onclick="setDifficulty('hard')">Hard</button>
+            </div>
+
+            <div class="theme-selector">
+                <button class="theme-btn active" onclick="setTheme('dark')">🌙 Dark</button>
+                <button class="theme-btn" onclick="setTheme('neon')">✨ Neon</button>
+                <button class="theme-btn" onclick="setTheme('sunset')">🌅 Sunset</button>
+                <button class="theme-btn" onclick="setTheme('ocean')">🌊 Ocean</button>
+            </div>
+
+            <div class="button-group">
+                <button onclick="togglePause()" id="pauseBtn">⏸️ Pause</button>
+                <button class="secondary" onclick="resetGame()">🔄 Reset</button>
+            </div>
+
+            <div class="controls">
+                <p><strong>🎮 Controls:</strong></p>
+                <p id="controlsText">🖱️ Move mouse OR ⬆️⬇️ Arrow keys / W/S for Player 1 • 💻 AI controls Player 2</p>
+                <p><strong>🎯 First to 11 points wins!</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Game Constants
+        const paddleHeight = 80;
+        const paddleWidth = 10;
+        const ballSize = 8;
+        const baseballSpeed = 5;
+        const maxScore = 11;
+
+        // Game State
+        let gameMode = 'ai';
+        let currentTheme = 'dark';
+        let paddleSpeed = 6;
+        let aiDifficulty = 4;
+        let gameRunning = true;
+        let gamePaused = false;
+        let soundEnabled = document.getElementById('soundToggle').checked;
+        let powerupsEnabled = document.getElementById('powerupsToggle').checked;
+        let ballSpeed = baseballSpeed;
+        let survivalWave = 0;
+
+        // Player (Left Paddle)
+        const player = {
+            x: 10,
+            y: canvas.height / 2 - paddleHeight / 2,
+            width: paddleWidth,
+            height: paddleHeight,
+            dy: 0,
+            score: 0
+        };
+
+        // Computer/Player 2 (Right Paddle)
+        const computer = {
+            x: canvas.width - paddleWidth - 10,
+            y: canvas.height / 2 - paddleHeight / 2,
+            width: paddleWidth,
+            height: paddleHeight,
+            dy: 0,
+            score: 0,
+            isAI: true
+        };
+
+        // Ball
+        const ball = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            dx: baseballSpeed,
+            dy: baseballSpeed,
+            radius: ballSize
+        };
+
+        // Power-ups
+        let powerups = [];
+        const powerupTypes = {
+            slow: { color: '#00FF00', emoji: '🐢', effect: 'slow', duration: 300 },
+            fast: { color: '#FF0000', emoji: '⚡', effect: 'fast', duration: 300 },
+            expand: { color: '#00FFFF', emoji: '📏', effect: 'expand', duration: 300 },
+            shrink: { color: '#FFFF00', emoji: '📉', effect: 'shrink', duration: 300 }
+        };
+
+        let activeEffects = { player: {}, computer: {} };
+
+        // Keyboard Controls
+        const keys = {};
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === ' ') {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Mouse Controls
+        document.addEventListener('mousemove', (e) => {
+            if (!gamePaused && gameMode !== 'multiplayer') {
+                const rect = canvas.getBoundingClientRect();
+                const mouseY = e.clientY - rect.top;
+                const paddleCenter = player.y + player.height / 2;
+                if (mouseY < paddleCenter - 10) {
+                    player.dy = -paddleSpeed;
+                } else if (mouseY > paddleCenter + 10) {
+                    player.dy = paddleSpeed;
+                } else {
+                    player.dy = 0;
+                }
+            }
+        });
+
+        // Touch Controls
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!gamePaused) {
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const touchY = e.touches[0].clientY - rect.top;
+                const paddleCenter = player.y + player.height / 2;
+                if (touchY < paddleCenter - 10) {
+                    player.dy = -paddleSpeed;
+                } else if (touchY > paddleCenter + 10) {
+                    player.dy = paddleSpeed;
+                } else {
+                    player.dy = 0;
+                }
+            }
+        });
+
+        // Sound Effects
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                const soundMap = {
+                    paddle: { freq: 400, duration: 0.1 },
+                    wall: { freq: 300, duration: 0.08 },
+                    score: { freq: 600, duration: 0.2 },
+                    powerup: { freq: 800, duration: 0.15 }
+                };
+
+                const sound = soundMap[type] || soundMap.paddle;
+                oscillator.frequency.value = sound.freq;
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + sound.duration);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + sound.duration);
+            } catch (e) {}
+        }
+
+        // Draw Functions
+        function drawRect(x, y, width, height, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, width, height);
+        }
+
+        function drawCircle(x, y, radius, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawDashedLine() {
+            ctx.strokeStyle = '#fff';
+            ctx.setLineDash([10, 10]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Update Player Position
+        function updatePlayer() {
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                player.dy = -paddleSpeed;
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                player.dy = paddleSpeed;
+            } else if (gameMode === 'multiplayer') {
+                player.dy = 0;
+            }
+
+            player.y += player.dy;
+            if (player.y < 0) player.y = 0;
+            if (player.y + player.height > canvas.height) player.y = canvas.height - player.height;
+        }
+
+        // Update Computer AI
+        function updateComputer() {
+            if (!computer.isAI) {
+                // Player 2 controls (multiplayer)
+                if (keys['ArrowUp']) {
+                    computer.dy = -paddleSpeed;
+                } else if (keys['ArrowDown']) {
+                    computer.dy = paddleSpeed;
+                } else {
+                    computer.dy = 0;
+                }
+            } else {
+                // AI controls
+                const computerCenter = computer.y + computer.height / 2;
+                if (computerCenter < ball.y - 35) {
+                    computer.dy = aiDifficulty;
+                } else if (computerCenter > ball.y + 35) {
+                    computer.dy = -aiDifficulty;
+                } else {
+                    computer.dy = 0;
+                }
+            }
+
+            computer.y += computer.dy;
+            if (computer.y < 0) computer.y = 0;
+            if (computer.y + computer.height > canvas.height) computer.y = canvas.height - computer.height;
+        }
+
+        // Create Power-up
+        function createPowerup() {
+            if (!powerupsEnabled || Math.random() > 0.98) return;
+            const types = Object.keys(powerupTypes);
+            const type = types[Math.floor(Math.random() * types.length)];
+            powerups.push({
+                x: Math.random() * (canvas.width - 40) + 20,
+                y: Math.random() * (canvas.height - 40) + 20,
+                type: type,
+                radius: 10,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2
+            });
+        }
+
+        // Draw Power-ups
+        function drawPowerups() {
+            powerups.forEach((pu, idx) => {
+                pu.x += pu.vx;
+                pu.y += pu.vy;
+
+                if (pu.x < pu.radius || pu.x > canvas.width - pu.radius) pu.vx *= -1;
+                if (pu.y < pu.radius || pu.y > canvas.height - pu.radius) pu.vy *= -1;
+
+                drawCircle(pu.x, pu.y, pu.radius, powerupTypes[pu.type].color);
+            });
+        }
+
+        // Apply Power-up
+        function applyPowerup(powerup, paddle) {
+            playSound('powerup');
+            const effect = powerupTypes[powerup.type].effect;
+            const player_key = paddle === player ? 'player' : 'computer';
+
+            if (effect === 'slow') {
+                activeEffects[player_key].ballSlow = 150;
+            } else if (effect === 'fast') {
+                activeEffects[player_key].ballFast = 150;
+            } else if (effect === 'expand') {
+                activeEffects[player_key].paddleExpand = 200;
+            } else if (effect === 'shrink') {
+                const otherKey = player_key === 'player' ? 'computer' : 'player';
+                activeEffects[otherKey].paddleShrink = 200;
+            }
+        }
+
+        // Update Ball
+        function updateBall() {
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            // Wall collision
+            if (ball.y - ball.radius < 0 || ball.y + ball.radius > canvas.height) {
+                ball.dy = -ball.dy;
+                ball.y = Math.max(ball.radius, Math.min(canvas.height - ball.radius, ball.y));
+                playSound('wall');
+            }
+
+            // Paddle collision - Player
+            if (
+                ball.x - ball.radius < player.x + player.width &&
+                ball.y > player.y &&
+                ball.y < player.y + player.height
+            ) {
+                ball.dx = -ball.dx;
+                ball.x = player.x + player.width + ball.radius;
+                const deltaY = (player.y + player.height / 2) - ball.y;
+                ball.dy = deltaY * 0.05;
+                playSound('paddle');
+                checkPowerupCollision(player);
+                
+                if (gameMode === 'survival') {
+                    ballSpeed += 0.2;
+                }
+            }
+
+            // Paddle collision - Computer
+            if (
+                ball.x + ball.radius > computer.x &&
+                ball.y > computer.y &&
+                ball.y < computer.y + computer.height
+            ) {
+                ball.dx = -ball.dx;
+                ball.x = computer.x - ball.radius;
+                const deltaY = (computer.y + computer.height / 2) - ball.y;
+                ball.dy = deltaY * 0.05;
+                playSound('paddle');
+                checkPowerupCollision(computer);
+                
+                if (gameMode === 'survival') {
+                    ballSpeed += 0.2;
+                }
+            }
+
+            // Scoring
+            if (ball.x - ball.radius < 0) {
+                computer.score++;
+                playSound('score');
+                updateScore();
+                if (computer.score < maxScore) resetBall();
+                else endGame(computer.isAI ? 'Computer' : 'Player 2');
+            }
+
+            if (ball.x + ball.radius > canvas.width) {
+                player.score++;
+                playSound('score');
+                updateScore();
+                if (player.score < maxScore) resetBall();
+                else endGame('Player 1');
+            }
+        }
+
+        // Check Powerup Collision
+        function checkPowerupCollision(paddle) {
+            powerups = powerups.filter(pu => {
+                const dist = Math.hypot(pu.x - (paddle.x + paddle.width / 2), pu.y - (paddle.y + paddle.height / 2));
+                if (dist < paddle.height / 2 + pu.radius) {
+                    applyPowerup(pu, paddle);
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // Reset Ball
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.dx = (Math.random() > 0.5 ? 1 : -1) * baseballSpeed;
+            ball.dy = (Math.random() > 0.5 ? 1 : -1) * baseballSpeed;
+            ballSpeed = baseballSpeed;
+            activeEffects = { player: {}, computer: {} };
+            powerups = [];
+        }
+
+        // Update Score Display
+        function updateScore() {
+            document.getElementById('playerScore').textContent = player.score;
+            document.getElementById('computerScore').textContent = computer.score;
+        }
+
+        // End Game
+        function endGame(winner) {
+            gameRunning = false;
+            gamePaused = true;
+            document.getElementById('gameStatus').textContent = `🎉 ${winner} Wins! 🎉`;
+            document.getElementById('pauseBtn').textContent = '▶️ Resume';
+        }
+
+        // Toggle Pause
+        function togglePause() {
+            if (!gameRunning) {
+                resetGame();
+                return;
+            }
+            gamePaused = !gamePaused;
+            document.getElementById('pauseBtn').textContent = gamePaused ? '▶️ Resume' : '⏸️ Pause';
+            document.getElementById('gameStatus').textContent = gamePaused ? '⏸️ PAUSED' : '';
+        }
+
+        // Set Game Mode
+        function setGameMode(mode) {
+            gameMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            computer.isAI = mode !== 'multiplayer';
+            document.getElementById('player2Label').textContent = mode === 'multiplayer' ? 'PLAYER 2' : 'COMPUTER';
+            document.getElementById('controlsText').textContent = 
+                mode === 'multiplayer' 
+                    ? '⬆️⬇️ Player 1: Arrow UP/DOWN or W/S • Player 2: Arrow UP/DOWN'
+                    : '🖱️ Move mouse OR ⬆️⬇️ Arrow keys / W/S for Player 1 • 💻 AI controls Player 2';
+            
+            document.getElementById('difficultyGroup').style.display = mode === 'ai' ? 'flex' : 'none';
+            resetGame();
+        }
+
+        // Set Difficulty
+        function setDifficulty(level) {
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            aiDifficulty = level === 'easy' ? 2 : level === 'medium' ? 4 : 6;
+        }
+
+        // Set Theme
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.body.className = `theme-${theme}`;
+        }
+
+        // Reset Game
+        function resetGame() {
+            player.score = 0;
+            computer.score = 0;
+            gameRunning = true;
+            gamePaused = false;
+            ballSpeed = baseballSpeed;
+            survivalWave = 0;
+            updateScore();
+            resetBall();
+            player.y = canvas.height / 2 - paddleHeight / 2;
+            computer.y = canvas.height / 2 - paddleHeight / 2;
+            document.getElementById('gameStatus').textContent = '';
+            document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+        }
+
+        // Event Listeners
+        document.getElementById('soundToggle').addEventListener('change', (e) => {
+            soundEnabled = e.target.checked;
+        });
+
+        document.getElementById('powerupsToggle').addEventListener('change', (e) => {
+            powerupsEnabled = e.target.checked;
+        });
+
+        // Main Game Loop
+        function gameLoop() {
+            drawRect(0, 0, canvas.width, canvas.height, '#000');
+            drawDashedLine();
+
+            if (!gamePaused) {
+                updatePlayer();
+                updateComputer();
+                updateBall();
+                createPowerup();
+            }
+
+            drawPowerups();
+
+            // Draw paddles with effects
+            let p1Height = player.height;
+            let p2Height = computer.height;
+            
+            if (activeEffects.player.paddleExpand) {
+                p1Height = Math.min(player.height * 1.5, canvas.height);
+                activeEffects.player.paddleExpand--;
+            }
+            if (activeEffects.player.paddleShrink) {
+                p1Height = Math.max(player.height * 0.5, 20);
+                activeEffects.player.paddleShrink--;
+            }
+            if (activeEffects.computer.paddleExpand) {
+                p2Height = Math.min(computer.height * 1.5, canvas.height);
+                activeEffects.computer.paddleExpand--;
+            }
+            if (activeEffects.computer.paddleShrink) {
+                p2Height = Math.max(computer.height * 0.5, 20);
+                activeEffects.computer.paddleShrink--;
+            }
+
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(player.x, player.y + (player.height - p1Height) / 2, player.width, p1Height);
+            ctx.fillStyle = '#FF6B6B';
+            ctx.fillRect(computer.x, computer.y + (computer.height - p2Height) / 2, computer.width, p2Height);
+
+            drawCircle(ball.x, ball.y, ball.radius, '#FFD700');
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
